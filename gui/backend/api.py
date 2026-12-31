@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """FastAPI routes for the Personal AI OS GUI."""
 from __future__ import annotations
 

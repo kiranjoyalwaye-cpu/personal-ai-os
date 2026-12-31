@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Explicit, opt-in stateless model calls; no tool execution."""
 from __future__ import annotations
 import json

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Identity model for user traits with versioning."""
 from __future__ import annotations
 

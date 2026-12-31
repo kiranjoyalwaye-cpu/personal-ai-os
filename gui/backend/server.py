@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Single-origin, loopback-first dashboard server."""
 from pathlib import Path
 from fastapi import FastAPI, Request

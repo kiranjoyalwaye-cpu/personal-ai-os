@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Optional model reasoning; offline behavior is explicit and deterministic."""
 from dataclasses import asdict
 from ai_os.model import Model

@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+ * SPDX-License-Identifier: MIT */
 async function request(path, method="GET", data) {
   const opts={method,headers:{"Content-Type":"application/json"}};
   if(data!==undefined) opts.body=JSON.stringify(data);

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Bound optional model context; never modifies persisted records."""
 from dataclasses import asdict
 

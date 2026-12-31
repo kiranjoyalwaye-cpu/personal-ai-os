@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Persist agent control state, run history and human review proposals."""
 from __future__ import annotations
 import json

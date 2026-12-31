@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+ * SPDX-License-Identifier: MIT */
 "use strict";
 const $=id=>document.getElementById(id);
 const collections=["today","memory","goals","identity","files","review"];

@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+ * SPDX-License-Identifier: MIT */
 async function refresh(){
   const [memories,identity,goals,state,logs,snapshots]=await Promise.all([
     request("/memory"),request("/identity"),request("/goals"),request("/agents/summary?history_limit=1&include_proposals=false"),request("/audit"),request("/snapshots")]);

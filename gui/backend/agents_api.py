@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Multi-agent API with explicit model use, pause/resume and owner review."""
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query

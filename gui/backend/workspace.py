@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Paginated, collection-specific read API for the ambient workspace."""
 from dataclasses import asdict
 from typing import Literal

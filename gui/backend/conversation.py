@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Small, voice-friendly conversation surface; writes always go through review."""
 import re
 from fastapi import APIRouter, HTTPException

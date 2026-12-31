@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Core kernel orchestrating memory, identity, goals, and reasoning."""
 from __future__ import annotations
 

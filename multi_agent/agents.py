@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Inspectable role-specific agents; optional stateless model inference."""
 from __future__ import annotations
 from dataclasses import dataclass, field

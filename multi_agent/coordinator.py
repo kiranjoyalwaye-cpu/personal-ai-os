@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Run role-specific agents with explicit controls and review."""
 from __future__ import annotations
 import uuid

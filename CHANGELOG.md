@@ -4,6 +4,8 @@ Notable project changes are recorded here. The project will maintain release not
 
 ## Unreleased
 
+- Added transparent SPDX licensing notices, source-only archive fingerprints, and an official GitHub Actions provenance workflow.
+
 - Prepared the repository for community contributions with MIT licensing, contribution and conduct guides, security reporting instructions, support and accessibility documentation, roadmap, issue forms, and a pull request template.
 - Added dependency-update configuration and contributor ownership guidance.
 - Optimized the ambient UI with lazy collection loading and 50-record pages; compact agent history summaries avoid transferring full runs.

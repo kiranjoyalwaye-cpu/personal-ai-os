@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+# SPDX-License-Identifier: MIT
 """Memory engine with persistence, decay, and retrieval."""
 from __future__ import annotations
 

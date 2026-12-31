@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
+ * SPDX-License-Identifier: MIT */
 async function refresh(){
   const [state,health]=await Promise.all([request("/agents/summary"),request("/health")]);
   const model=document.getElementById("use-model");

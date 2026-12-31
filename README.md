@@ -151,3 +151,7 @@ The CI browser-smoke job additionally launches the real UI in Chromium and exerc
 ## License
 
 Personal AI OS is available under the [MIT License](LICENSE). Copyright © 2026 Kiran Joy Pynadath. Contributions are welcome under the same license. Third-party dependencies remain subject to their respective licenses.
+
+## Official source verification
+
+Verify commit-addressed official source archives, SHA-256 fingerprints, and GitHub artifact attestations using the [provenance guide](docs/provenance.md). Provenance does not identify downstream users, prevent lawful MIT reuse, or introduce any tracking.
