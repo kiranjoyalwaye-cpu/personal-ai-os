@@ -7,6 +7,7 @@ Personal AI OS aims to provide a calm, usable, voice-first experience without ma
 - A text input is available alongside the voice interface.
 - The desktop and compact layouts adapt to screen size. Focused artifacts can be browsed with touch, pointer, explicit controls and keyboard arrow keys.
 - The interface provides visible keyboard focus, labeled controls, a status announcement for conversation changes, microphone state and a mute control.
+- Changing the local file filter or sort with the keyboard keeps focus on that control, so users can continue navigating without restarting.
 - Motion is reduced when the operating system or browser requests reduced motion.
 - Camera access is not activated by the project. Microphone access is controlled through the browser.
 - Agent proposals, permissions and saved-context sharing are visible owner decisions.

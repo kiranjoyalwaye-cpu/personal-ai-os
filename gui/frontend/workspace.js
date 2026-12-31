@@ -187,7 +187,7 @@ function placeholder(){
   const v=map[current]||["A place to begin.","Bring something into focus."];
   return {label:"A quiet space",title:v[0],detail:v[1],empty:true};
 }
-function render(){
+function render(restoreFocusId){
   const list=items(), total=recordCount(list);
   index=Math.max(0,Math.min(index,Math.max(0,total-1)));
   const localIndex=index-(page?.offset||0);
@@ -226,17 +226,19 @@ function render(){
     actions.append(action(selectedFiles.length?"Add files":"Choose files",()=>$("file-input").click()));
     if(item.file) actions.append(action("Remove from view",()=>{URL.revokeObjectURL(item.file.url);selectedFiles=selectedFiles.filter(f=>f!==item.file);render();},true));
     const controls=el("div",undefined,"file-tools");
-    const filter=el("select");filter.setAttribute("aria-label","Filter files");
+    const filter=el("select");filter.id="file-filter";filter.setAttribute("aria-label","Filter files");
     for(const [value,label] of [["all","All files"],["photos","Photos"],["media","Audio & video"],["files","Documents & other"]]){
       const o=el("option",label);o.value=value;filter.append(o);
-    }filter.value=fileFilter;filter.onchange=()=>{fileFilter=filter.value;index=0;render();};
-    const sort=el("select");sort.setAttribute("aria-label","Sort files");
+    }filter.value=fileFilter;filter.onchange=()=>{fileFilter=filter.value;index=0;render(document.activeElement===filter?filter.id:undefined);};
+    const sort=el("select");sort.id="file-sort";sort.setAttribute("aria-label","Sort files");
     for(const [value,label] of [["name","Name A–Z"],["recent","Newest first"]]){const o=el("option",label);o.value=value;sort.append(o);}
-    sort.value=fileSort;sort.onchange=()=>{fileSort=sort.value;index=0;render();};
+    sort.value=fileSort;sort.onchange=()=>{fileSort=sort.value;index=0;render(document.activeElement===sort?sort.id:undefined);};
     controls.append(filter,sort);body.append(controls);
   }
   if(actions.childElementCount)body.append(actions);
   container.append(visual,body);
+  // Re-rendering removes the old select. Keep keyboard focus on its replacement.
+  if(restoreFocusId)$(restoreFocusId)?.focus();
 }
 function recordCount(list=items()){
   if(current==="files"||current==="today")return list.length;
