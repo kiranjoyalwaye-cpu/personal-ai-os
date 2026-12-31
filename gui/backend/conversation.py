@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Kiran Joy Pynadath and contributors
 # SPDX-License-Identifier: MIT
 """Small, voice-friendly conversation surface; writes always go through review."""
-import re
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from ai_os.model import Model
@@ -18,6 +17,23 @@ class Turn(BaseModel):
     previous_message: str = Field(default="",max_length=10000)
     previous_reply: str = Field(default="",max_length=10000)
 
+def parse_local_request(query: str) -> tuple[str, str] | None:
+    """Recognize explicit local commands with predictable linear-time parsing."""
+    query = query.strip()
+    prefix, separator, content = query.partition(":")
+    action = prefix.rstrip().lower()
+    if separator and action in {"remember", "goal", "identity"} and content.strip():
+        return action, content.strip()
+
+    words = query.split(maxsplit=1)
+    if len(words) == 2 and words[0].lower() == "remember":
+        content = words[1]
+        optional_that = content.split(maxsplit=1)
+        if len(optional_that) == 2 and optional_that[0].lower() == "that":
+            content = optional_that[1]
+        return "remember", content.strip()
+    return None
+
 @router.post("/conversation")
 def conversation(turn: Turn):
     query = turn.message.strip()
@@ -26,13 +42,11 @@ def conversation(turn: Turn):
     coordinator = Coordinator(storage_root())
     kernel = coordinator.kernel
     # Explicit requests are handled locally, not interpreted as authorized writes.
-    match = re.match(r"^(remember|goal|identity)\s*:\s*(.+)$",query,re.I|re.S)
-    if not match:
-        match = re.match(r"^(remember)\s+(?:that\s+)?(.+)$",query,re.I|re.S)
-    if match:
-        action, content = match.groups()
+    command = parse_local_request(query)
+    if command:
+        action, content = command
         try:
-            result=coordinator.run(action.lower()+": "+content.strip(),agent_name="Memory Curator")
+            result=coordinator.run(action+": "+content,agent_name="Memory Curator")
         except ValueError as exc:
             raise HTTPException(400,str(exc)) from None
         if result["status"]=="paused":

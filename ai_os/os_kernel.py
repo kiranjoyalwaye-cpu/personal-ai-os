@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import json
-import uuid
+import os
 import re
+import stat
+import uuid
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -117,10 +119,33 @@ class AIOperatingSystem:
     def rollback_snapshot(self, snapshot_id: str) -> str:
         if not re.fullmatch(r"snapshot_[0-9]{14}_[a-f0-9]{8}", snapshot_id):
             return "Snapshot not found."
-        snapshot_path = self.snapshots_dir / f"{snapshot_id}.json"
-        if not snapshot_path.exists():
+        # Select an existing entry from the private directory instead of
+        # constructing a filesystem path from a caller-supplied identifier.
+        try:
+            directory = self.snapshots_dir.resolve(strict=True)
+            if self.snapshots_dir.is_symlink() or directory != self.storage_root.resolve(strict=True) / "snapshots":
+                return "Snapshot not found."
+            snapshot_path = next(
+                (entry for entry in directory.iterdir() if entry.stem == snapshot_id and entry.suffix == ".json"),
+                None,
+            )
+            if snapshot_path is None or snapshot_path.is_symlink() or not snapshot_path.is_file():
+                return "Snapshot not found."
+            if snapshot_path.resolve(strict=True).parent != directory:
+                return "Snapshot not found."
+            # On platforms supporting it, refuse links at open time as well.
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+            with os.fdopen(os.open(snapshot_path, flags), "r", encoding="utf-8") as source:
+                if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                    return "Snapshot not found."
+                payload = json.load(source)
+        except (OSError, ValueError, RuntimeError):
             return "Snapshot not found."
-        payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or payload.get("id") != snapshot_id:
+            return "Snapshot not found."
+        if not (isinstance(payload.get("memory"), list) and isinstance(payload.get("identity"), dict)
+                and isinstance(payload.get("goals"), list)):
+            return "Snapshot not found."
         self.memory.rollback(payload.get("memory", []))
         self.identity.rollback(payload.get("identity", {}))
         self.goals.rollback(payload.get("goals", []))
