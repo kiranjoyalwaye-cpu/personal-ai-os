@@ -1,6 +1,7 @@
 from pathlib import Path
 from fastapi.testclient import TestClient
 from gui.backend.server import create_app
+from gui.backend.conversation import parse_local_request
 from ai_os.os_kernel import AIOperatingSystem
 from multi_agent.coordinator import Coordinator
 from ai_os.model import Model
@@ -197,3 +198,63 @@ def test_model_pipeline_budget_stops_new_stages(client,monkeypatch):
     result=client.post("/agents/run",json={"query":"work","use_model":True}).json()
     assert result["status"]=="timed_out" and len(result["outputs"])==1
     assert calls==[60] and result["proposals"]==[]
+
+
+@pytest.mark.parametrize(("message", "expected"), [
+    ("Remember that I enjoy chess", ("remember", "I enjoy chess")),
+    ("  remember  THAT  morning study  ", ("remember", "morning study")),
+    ("GOAL \t: \nfinish a project", ("goal", "finish a project")),
+    ("identity: prefer quiet work", ("identity", "prefer quiet work")),
+    ("remember: text with: colons", ("remember", "text with: colons")),
+    ("remember that", ("remember", "that")),
+    ("goal:", None),
+    ("goal" + " " * 9990 + "x", None),
+    ("ordinary text: not a command", None),
+])
+def test_explicit_local_command_parser(message, expected):
+    assert parse_local_request(message) == expected
+
+
+def test_long_noncommand_preserves_consent(client):
+    result = client.post("/conversation", json={"message": "goal" + " " * 9990 + "x"})
+    assert result.status_code == 200
+    assert result.json()["mode"] == "local"
+    assert result.json()["focus"] is None
+    assert client.get("/agents/state").json()["proposals"] == []
+    assert client.get("/goals").json() == []
+    assert client.post("/conversation", json={"message": "x" * 10001}).status_code == 422
+
+
+def test_snapshot_rejects_invalid_objects_without_changing_state(client, tmp_path):
+    kernel = AIOperatingSystem(tmp_path)
+    kernel.remember("keep this", .5, .5)
+    before = kernel.show_memories()
+    snapshot_id = kernel.create_snapshot()
+    path = kernel.snapshots_dir / f"{snapshot_id}.json"
+    original = path.read_text(encoding="utf-8")
+    path.write_text("not a snapshot", encoding="utf-8")
+    assert client.post("/rollback/" + snapshot_id).status_code == 404
+    assert kernel.show_memories() == before
+    path.write_text(json.dumps({"id": "different", "memory": [], "identity": {}, "goals": []}), encoding="utf-8")
+    assert client.post("/rollback/" + snapshot_id).status_code == 404
+    assert kernel.show_memories() == before
+    path.write_text(original, encoding="utf-8")
+    assert client.post("/rollback/" + snapshot_id).status_code == 200
+    assert kernel.show_memories() == before
+
+
+def test_snapshot_rejects_symbolic_links(client, tmp_path):
+    kernel = AIOperatingSystem(tmp_path)
+    kernel.remember("keep this", .5, .5)
+    snapshot_id = kernel.create_snapshot()
+    snapshot = kernel.snapshots_dir / f"{snapshot_id}.json"
+    outside = tmp_path / "external-fixture.json"
+    outside.write_text(snapshot.read_text(encoding="utf-8"), encoding="utf-8")
+    snapshot.unlink()
+    try:
+        snapshot.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("This environment does not permit symbolic links")
+    before = kernel.show_memories()
+    assert client.post("/rollback/" + snapshot_id).status_code == 404
+    assert kernel.show_memories() == before
